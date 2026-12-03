@@ -30,7 +30,7 @@ protected:
 	virtual void BeginPlay() override;
 public:
 	explicit ANpcAIController(const FObjectInitializer& ObjectInitializer);
-	void MoveToTargetLocation(AActor* InActor);
+	//void MoveToTargetLocation(AActor* InActor);
 	NODISCARD UBehaviorTree* GetBehaviorTree() const { return BehaviorTree; }
 	NODISCARD UBehaviorTreeComponent* GetBehaviorTreeComponent() const { return BehaviorTreeComponent; }
 	

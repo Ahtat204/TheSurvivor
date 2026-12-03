@@ -39,6 +39,7 @@ ANpcAIController::ANpcAIController(const FObjectInitializer& ObjectInitializer)
 	BehaviorTreeComponent = CreateDefaultSubobject<UBehaviorTreeComponent>(TEXT("BehaviorTreeComponent"));
 }
 
+/*
 void ANpcAIController::MoveToTargetLocation(AActor* InActor)
 {
 	if (InActor == nullptr) return;
@@ -57,4 +58,4 @@ void ANpcAIController::MoveToTargetLocation(AActor* InActor)
 		UE_LOG(LogTemp, Warning, TEXT("MoveToTargetActor: Move request failed"));
 #endif
 	}
-}
+}*/
