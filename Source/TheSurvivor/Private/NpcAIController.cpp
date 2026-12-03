@@ -11,15 +11,26 @@ void ANpcAIController::OnPossess(APawn* InPawn)
 	Super::OnPossess(InPawn);
 	if (const auto pawn = Cast<ANpc>(InPawn))
 	{
-		if (IsValid(BehaviorTree))
+		if (IsValid(BehaviorTree) && IsValid(Blackboard))
 		{
+			Blackboard->InitializeBlackboard(*BehaviorTree->BlackboardAsset.Get());
 			ControlledPawn = pawn;
-			UseBlackboard(BehaviorTree->BlackboardAsset, BlackboardComponent);
+			UseBlackboard(BehaviorTree->BlackboardAsset.Get(), BlackboardComponent);
 			Blackboard = BlackboardComponent;
 			RunBehaviorTree(BehaviorTree);
 			BehaviorTreeComponent->StartTree(*BehaviorTree);
 		}
 	}
+}
+
+void ANpcAIController::BeginPlay()
+{
+	Super::BeginPlay();
+		if (IsValid(BehaviorTree))
+		{
+			RunBehaviorTree(BehaviorTree);
+			BehaviorTreeComponent->StartTree(*BehaviorTree);
+		}
 }
 
 ANpcAIController::ANpcAIController(const FObjectInitializer& ObjectInitializer)

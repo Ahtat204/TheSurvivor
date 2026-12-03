@@ -27,6 +27,7 @@ protected:
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category="AI", meta=(AllowPrivateAccess=true))
 	UBlackboardComponent* BlackboardComponent;
 	virtual void OnPossess(APawn* InPawn) override;
+	virtual void BeginPlay() override;
 public:
 	explicit ANpcAIController(const FObjectInitializer& ObjectInitializer);
 	void MoveToTargetLocation(AActor* InActor);
