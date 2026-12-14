@@ -1,4 +1,7 @@
 #include "BTTask_FindAndPickUpWeapon.h"
+
+#include <Windows.Media.Audio.h>
+
 #include "BehaviorTree/BlackboardComponent.h"
 #include "Npc.h"
 #include "NavigationSystem.h"
@@ -14,27 +17,47 @@ UBTTask_FindAndPickUpWeapon::UBTTask_FindAndPickUpWeapon(const FObjectInitialize
 
 EBTNodeResult::Type UBTTask_FindAndPickUpWeapon::ExecuteTask(UBehaviorTreeComponent& OwnerComp, uint8* NodeMemory)
 {
-	const auto Controller { Cast<ANpcAIController>(OwnerComp.GetOwner())};
-	if (!Controller) return EBTNodeResult::Failed;
+	EBTNodeResult::Type ReturnValue = {EBTNodeResult::Failed};
+	const auto Controller{Cast<ANpcAIController>(OwnerComp.GetOwner())};
+	if (!Controller) return ReturnValue;
 
-	const auto Pawn { Cast<ANpc>(Controller->GetPawn())};
-	if (!Pawn) return EBTNodeResult::Failed;
+	const auto Pawn{Cast<ANpc>(Controller->GetPawn())};
+	if (!Pawn)
+	{
+		UE_LOG(LogTemp, Error, TEXT("Pawnpon is not valid"));
+		return ReturnValue;
+	}
 
-	const auto Weapon { UGameplayStatics::GetActorOfClass(GetWorld(), AWeapon::StaticClass())};
-	if (!Weapon) return EBTNodeResult::Failed;
-
+	const auto Weapon = UGameplayStatics::GetActorOfClass(GetWorld(), AWeapon::StaticClass());
+	const auto TargetLocation = Weapon->GetActorLocation();
+	UE_LOG(LogTemp,Display,TEXT("x is %f,y is %f,z is %f "),TargetLocation.X,TargetLocation.Y,TargetLocation.Z);
+	if (!IsValid(Weapon))
+	{
+		UE_LOG(LogTemp, Error, TEXT("Weapon is not valid"));
+		return ReturnValue;
+	}
+	
 	FNavLocation NavLocation;
 	// Set the location on the blackboard
-	auto TargetLocation = Weapon->GetActorLocation();
-	auto NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld() );
-	if (IsValid(NavSys)&&NavSys->GetRandomPointInNavigableRadius(Pawn->GetActorLocation(),1000.0f,NavLocation)) //*&& NavSys->ProjectPointToNavigation(TargetLocation, NavLocation, FVector(1000.f, 1000.f, 100.f))*/)
+	auto NavSys = FNavigationSystem::GetCurrent<UNavigationSystemV1>(GetWorld());
+	if (IsValid(NavSys)&&NavSys->ProjectPointToNavigation(TargetLocation, NavLocation,Pawn->GetActorLocation()))
 	{
-		Controller->GetBlackboardComponent()->SetValueAsVector(BlackboardKey.SelectedKeyName,NavLocation.Location);
-	//	TargetLocation = NavLocation.Location; // This ensures the vector sits perfectly on the NavMesh
+		
+		Controller->GetBlackboardComponent()->SetValueAsVector(BlackboardKey.SelectedKeyName, NavLocation.Location);
 	}
-//	OwnerComp.GetBlackboardComponent()->SetValueAsVector(GetSelectedBlackboardKey(), TargetLocation);
+	/* && NavSys->GetRandomPointInNavigableRadius(Pawn->GetActorLocation(), 1000.0f, NavLocation)#1#)
+	/*
+	if (IsValid(NavSys)&&NavSys->ProjectPointToNavigation() /* && NavSys->GetRandomPointInNavigableRadius(Pawn->GetActorLocation(), 1000.0f, NavLocation)#1#)
+	//*&& NavSys->ProjectPointToNavigation(TargetLocation, NavLocation, FVector(1000.f, 1000.f, 100.f))#1#)
+	{
+		Controller->GetBlackboardComponent()->SetValueAsVector(BlackboardKey.SelectedKeyName, NavLocation.Location);
+		//	TargetLocation = NavLocation.Location; // This ensures the vector sits perfectly on the NavMesh
+	}
+	*/
+
+	//	OwnerComp.GetBlackboardComponent()->SetValueAsVector(GetSelectedBlackboardKey(), TargetLocation);
 
 	// Clean exit: No FinishLatentTask needed for instant success
-	FinishLatentTask(OwnerComp,EBTNodeResult::Succeeded);
+	FinishLatentTask(OwnerComp, EBTNodeResult::Succeeded);
 	return EBTNodeResult::Succeeded;
 }

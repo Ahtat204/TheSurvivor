@@ -3,8 +3,6 @@
 
 #include "Npc.h"
 #include "NpcAIController.h"
-#include "BehaviorTree/BehaviorTreeComponent.h"
-#include "BehaviorTree/BlackboardComponent.h"
 #include "GameFramework/CharacterMovementComponent.h"
 
 

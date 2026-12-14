@@ -6,6 +6,8 @@
 #include "GameFramework/Character.h"
 #include "NpcBase.generated.h"
 
+class UAIPerceptionStimuliSourceComponent;
+
 UCLASS()
 class THESURVIVOR_API ANpcBase : public ACharacter
 {
@@ -18,9 +20,14 @@ public:
 protected:
 	// Called when the game starts or when spawned
 	virtual void BeginPlay() override;
+	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = Components, meta = (AllowPrivateAccess = "true"))
+	UAIPerceptionStimuliSourceComponent* Perception;
 
 public:
-	
+	virtual void EndPlay(const EEndPlayReason::Type EndPlayReason) override;
+
+	void SetupStimuliSource();
+
 	// Called to bind functionality to input
 	virtual void SetupPlayerInputComponent(class UInputComponent* PlayerInputComponent) override;
 };

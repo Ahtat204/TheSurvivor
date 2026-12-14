@@ -6,6 +6,7 @@
 #include "SurvivorCharacter.generated.h"
 
 
+class UAIPerceptionStimuliSourceComponent;
 class AWeapon;
 class UWeaponSystemComponent;
 class UInputMappingContext;
@@ -58,6 +59,8 @@ protected:
 	/** the Component responsible for Weapons functionalities ,such as storing weapons , showing player weapons , choosing weapon*/
 	UPROPERTY(VisibleAnywhere, BlueprintReadWrite, Category = Components, meta = (AllowPrivateAccess = "true"))
 	UWeaponSystemComponent* WeaponSystemComponent;
+
+
 #pragma endregion
 #pragma region Inputs
 	/** this the main mapping context that will be used tha majority of the time. */
